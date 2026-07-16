@@ -1,11 +1,868 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Website is under development </title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>infratechie — Systems Engineer</title>
+<meta name="description" content="Systems engineering portfolio — homelab infrastructure, self-hosting, and DevOps projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --bg:            #0e2337;
+    --bg-panel:      #123049;
+    --bg-panel-2:    #16375a;
+    --line-dim:      #3c6484;
+    --line:          #6fa0c2;
+    --line-bright:   #a9d8f5;
+    --paper:         #eaf1f5;
+    --paper-dim:     #b9cbd8;
+    --signal:        #ff6e33;
+    --signal-dim:    #8a3e21;
+    --ok:            #55d18e;
+
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--paper);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.6;
+    background-image:
+      linear-gradient(var(--line-dim) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-dim) 1px, transparent 1px);
+    background-size:44px 44px;
+    background-position:-1px -1px;
+    background-attachment:fixed;
+    background-color:var(--bg);
+    background-blend-mode:normal;
+  }
+
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(15,35,55,0.0) 0%, var(--bg) 75%);
+    opacity:.55;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .sheet{
+    max-width:1180px;
+    margin:0 auto;
+    position:relative;
+    z-index:1;
+    border-left:1px solid var(--line-dim);
+    border-right:1px solid var(--line-dim);
+  }
+
+  /* corner registration ticks used throughout */
+  .tick{ position:absolute; width:14px; height:14px; }
+  .tick::before, .tick::after{ content:""; position:absolute; background:var(--line); }
+  .tick::before{ width:14px; height:1px; top:50%; }
+  .tick::after{ height:14px; width:1px; left:50%; }
+  .tick.tl{ top:-1px; left:-1px; }
+  .tick.tr{ top:-1px; right:-1px; }
+  .tick.bl{ bottom:-1px; left:-1px; }
+  .tick.br{ bottom:-1px; right:-1px; }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--line-bright);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px; height:7px;
+    background:var(--signal);
+    display:inline-block;
+    transform:rotate(45deg);
+    flex:none;
+  }
+
+  h1,h2,h3{ font-family:var(--mono); font-weight:800; letter-spacing:-0.01em; color:var(--paper); }
+
+  /* ---------------- NAV ---------------- */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(14,35,55,0.88);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line-dim);
+  }
+  .nav-inner{
+    max-width:1180px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px;
+  }
+  .brand{ font-family:var(--mono); font-weight:700; font-size:15px; letter-spacing:.03em; color:var(--paper); display:flex; align-items:baseline; gap:8px;}
+  .brand .dot{ color:var(--signal); }
+  .brand small{ font-family:var(--mono); font-size:10px; color:var(--line); font-weight:400; letter-spacing:.1em;}
+  nav.links{ display:flex; gap:28px; font-family:var(--mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
+  nav.links a{ color:var(--paper-dim); position:relative; padding-bottom:3px; transition:color .15s ease; }
+  nav.links a:hover{ color:var(--line-bright); }
+  nav.links a::after{
+    content:""; position:absolute; left:0; bottom:0; width:0; height:1px; background:var(--signal);
+    transition:width .2s ease;
+  }
+  nav.links a:hover::after{ width:100%; }
+  @media (max-width:720px){ nav.links{ display:none; } }
+
+  /* ---------------- CONSTRUCTION HOARDING BANNER ---------------- */
+  .hazard-strip{
+    height:10px;
+    background:repeating-linear-gradient(135deg, var(--signal) 0 14px, #0e2337 14px 28px);
+  }
+  .hoarding{
+    background:
+      linear-gradient(180deg, rgba(255,110,51,0.06), transparent 40%),
+      var(--bg-panel);
+    border-bottom:1px solid var(--line-dim);
+    padding:34px 28px 30px;
+  }
+  .hoarding-inner{ display:grid; grid-template-columns:1.2fr 1fr; gap:36px; align-items:start; }
+  @media (max-width:860px){ .hoarding-inner{ grid-template-columns:1fr; } }
+
+  .hoarding-stamp{ display:flex; flex-direction:column; gap:14px; }
+  .hoarding-tag{
+    display:inline-flex; align-items:center; gap:9px; align-self:flex-start;
+    border:1px solid var(--signal); color:var(--signal);
+    font-family:var(--mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase;
+    padding:6px 12px;
+  }
+  .hoarding-tag::before{ content:""; width:6px; height:6px; background:var(--signal); transform:rotate(45deg); }
+  .hoarding h2.big{
+    font-size:clamp(26px, 4vw, 40px);
+    text-transform:uppercase;
+    line-height:1.08;
+  }
+  .hoarding h2.big span{ color:var(--line-bright); }
+  .hoarding p.sub{ color:var(--paper-dim); max-width:48ch; font-size:14.5px; }
+  .hoarding .cta-row{ margin-top:6px; }
+
+  .permit-board{
+    border:1px solid var(--line-dim);
+    background:rgba(14,35,55,0.55);
+    padding:0;
+  }
+  .permit-board .pb-head{
+    font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--line); padding:12px 16px; border-bottom:1px solid var(--line-dim);
+    display:flex; justify-content:space-between;
+  }
+  .permit-grid{ display:grid; grid-template-columns:1fr 1fr; }
+  .permit-cell{ padding:14px 16px; border-right:1px solid var(--line-dim); border-bottom:1px solid var(--line-dim); }
+  .permit-cell:nth-child(even){ border-right:none; }
+  .permit-cell .pk{ font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--line); display:block; margin-bottom:5px; }
+  .permit-cell .pv{ font-family:var(--mono); font-size:12.5px; color:var(--paper); }
+  .permit-cell .pv.signal{ color:var(--signal); }
+  .permit-cell .pv.ok{ color:var(--ok); }
+
+  .progress-track{ height:6px; background:var(--bg); border:1px solid var(--line-dim); margin-top:2px; position:relative; }
+  .progress-fill{ height:100%; background:var(--signal); width:22%; }
+
+  .hero{
+    position:relative;
+    padding:80px 28px 60px;
+    border-bottom:1px solid var(--line-dim);
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:40px;
+    align-items:center;
+  }
+  @media (max-width:900px){ .hero{ grid-template-columns:1fr; padding-top:56px; } }
+
+  .hero-left .eyebrow{ margin-bottom:22px; }
+  .hero h1{
+    font-size:clamp(34px, 5vw, 58px);
+    line-height:1.04;
+    text-transform:uppercase;
+  }
+  .hero h1 span{ color:var(--line-bright); }
+  .hero p.lede{
+    font-family:var(--sans);
+    color:var(--paper-dim);
+    max-width:46ch;
+    font-size:16px;
+    margin-top:20px;
+  }
+  .hero .cta-row{ display:flex; gap:14px; margin-top:34px; flex-wrap:wrap; }
+
+  .btn{
+    font-family:var(--mono); font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    padding:13px 22px;
+    border:1px solid var(--line);
+    display:inline-flex; align-items:center; gap:8px;
+    transition:all .15s ease;
+  }
+  .btn-solid{ background:var(--signal); border-color:var(--signal); color:#0e2337; font-weight:700;}
+  .btn-solid:hover{ background:#ff8354; }
+  .btn-ghost:hover{ border-color:var(--line-bright); color:var(--line-bright); background:rgba(169,216,245,0.06); }
+
+  .hero-right{ position:relative; }
+  .diagram-frame{
+    border:1px solid var(--line-dim);
+    background:rgba(18,48,73,0.5);
+    position:relative;
+    padding:18px;
+  }
+  .diagram-frame .cap{
+    font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--line); margin-bottom:10px; display:flex; justify-content:space-between;
+  }
+  .diagram-frame svg{ width:100%; height:auto; display:block; }
+
+  /* ---------------- SECTION SCAFFOLDING ---------------- */
+  section{ padding:64px 28px; border-bottom:1px solid var(--line-dim); position:relative; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; gap:20px; margin-bottom:36px; flex-wrap:wrap; }
+  .section-head h2{ font-size:26px; text-transform:uppercase; }
+  .section-head .sheet-no{ font-family:var(--mono); font-size:11px; color:var(--line); letter-spacing:.1em; }
+
+  /* ---------------- ABOUT ---------------- */
+  .about-grid{ display:grid; grid-template-columns:1.3fr 0.7fr; gap:50px; }
+  @media (max-width:820px){ .about-grid{ grid-template-columns:1fr; } }
+  .about-grid p{ color:var(--paper-dim); max-width:62ch; margin-bottom:16px; }
+  .about-grid strong{ color:var(--paper); font-weight:600;}
+
+  .field-notes{
+    border:1px dashed var(--line-dim);
+    padding:20px;
+    background:rgba(18,48,73,0.35);
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--line-bright);
+    position:relative;
+  }
+  .field-notes .cap{ text-transform:uppercase; letter-spacing:.14em; font-size:10px; color:var(--line); margin-bottom:12px; }
+  .field-notes ul{ list-style:none; display:flex; flex-direction:column; gap:9px; }
+  .field-notes li{ display:flex; justify-content:space-between; gap:12px; color:var(--paper-dim); border-bottom:1px dotted var(--line-dim); padding-bottom:9px;}
+  .field-notes li span:last-child{ color:var(--line-bright); }
+
+  /* ---------------- PROJECT ---------------- */
+  .project-card{
+    border:1px solid var(--line-dim);
+    background:rgba(18,48,73,0.4);
+    position:relative;
+  }
+  .project-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    padding:26px 26px 20px; border-bottom:1px solid var(--line-dim); flex-wrap:wrap; gap:16px;
+  }
+  .project-top h3{ font-size:20px; text-transform:uppercase; margin-bottom:8px; }
+  .project-top .url{ font-family:var(--mono); font-size:13px; color:var(--line-bright); }
+  .status-pill{
+    font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    border:1px solid var(--ok); color:var(--ok); padding:6px 10px; display:flex; align-items:center; gap:7px; white-space:nowrap;
+  }
+  .status-pill::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--ok); box-shadow:0 0 6px var(--ok); }
+
+  .project-body{ padding:26px; display:grid; grid-template-columns:1fr 1fr; gap:36px; }
+  @media (max-width:760px){ .project-body{ grid-template-columns:1fr; } }
+  .project-body p.desc{ color:var(--paper-dim); margin-bottom:18px; }
+
+  .checklist{ list-style:none; display:flex; flex-direction:column; gap:11px; font-family:var(--mono); font-size:12.5px; }
+  .checklist li{ display:flex; gap:10px; align-items:flex-start; color:var(--paper-dim); }
+  .checklist .mark{ flex:none; width:16px; height:16px; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:10px; margin-top:1px; }
+  .checklist li.done .mark{ background:var(--ok); border-color:var(--ok); color:#0e2337; font-weight:700; }
+  .checklist li.progress .mark{ border-color:var(--signal); color:var(--signal); }
+  .checklist li.todo .mark{ color:var(--line-dim); }
+  .checklist li.done span.label{ color:var(--paper); }
+  .checklist li.progress span.label{ color:var(--line-bright); }
+
+  .stack-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+  .stack-tags span{
+    font-family:var(--mono); font-size:11px; letter-spacing:.04em;
+    border:1px solid var(--line-dim); color:var(--line-bright);
+    padding:5px 10px;
+  }
+
+  /* ---------------- SKILLS ---------------- */
+  .skills-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1px; background:var(--line-dim); border:1px solid var(--line-dim); }
+  @media (max-width:820px){ .skills-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px){ .skills-grid{ grid-template-columns:1fr; } }
+  .skill-cell{ background:var(--bg-panel); padding:24px; }
+  .skill-cell .idx{ font-family:var(--mono); font-size:11px; color:var(--line); margin-bottom:14px; }
+  .skill-cell h4{ font-family:var(--mono); font-size:14px; text-transform:uppercase; letter-spacing:.03em; margin-bottom:10px; color:var(--paper); }
+  .skill-cell p{ font-size:13px; color:var(--paper-dim); }
+
+  /* ---------------- LAB ROADMAP ---------------- */
+  .lab-note{ color:var(--paper-dim); max-width:70ch; margin-bottom:32px; }
+  .lab-note b{ color:var(--paper); font-weight:600; }
+
+  .phase-tabs{ display:flex; gap:1px; background:var(--line-dim); border:1px solid var(--line-dim); margin-bottom:0; }
+  .phase-tab{
+    flex:1; background:var(--bg-panel); border:none; cursor:pointer;
+    padding:16px 18px; text-align:left; font-family:var(--mono); color:var(--paper-dim);
+    transition:background .15s ease, color .15s ease;
+  }
+  .phase-tab .ph-num{ font-size:10px; letter-spacing:.14em; color:var(--line); display:block; margin-bottom:6px;}
+  .phase-tab .ph-name{ font-size:13px; letter-spacing:.03em; text-transform:uppercase; color:inherit; }
+  .phase-tab .ph-desc{ font-size:11px; color:var(--line-dim); margin-top:4px; display:block; }
+  .phase-tab.active{ background:var(--bg-panel-2); color:var(--paper); }
+  .phase-tab.active .ph-num{ color:var(--signal); }
+  .phase-tab:hover:not(.active){ background:rgba(111,160,194,0.08); }
+  @media (max-width:760px){ .phase-tabs{ flex-direction:column; } }
+
+  .phase-panel{ display:none; border:1px solid var(--line-dim); border-top:none; background:rgba(18,48,73,0.35); padding:28px; }
+  .phase-panel.active{ display:block; }
+
+  .schedule{ width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12.5px; }
+  .schedule th{
+    text-align:left; text-transform:uppercase; letter-spacing:.1em; font-size:10px;
+    color:var(--line); padding:0 12px 12px; border-bottom:1px solid var(--line-dim);
+  }
+  .schedule td{ padding:12px; border-bottom:1px dotted var(--line-dim); color:var(--paper-dim); vertical-align:top; }
+  .schedule tr:last-child td{ border-bottom:none; }
+  .schedule td.vm-name{ color:var(--paper); font-weight:600; white-space:nowrap; }
+  .schedule td.vm-status{ white-space:nowrap; }
+  .schedule .st{ display:inline-flex; align-items:center; gap:6px; font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; }
+  .schedule .st::before{ content:""; width:6px; height:6px; border-radius:50%; }
+  .schedule .st.built{ color:var(--ok); } .schedule .st.built::before{ background:var(--ok); box-shadow:0 0 5px var(--ok);}
+  .schedule .st.progress{ color:var(--signal); } .schedule .st.progress::before{ background:var(--signal); }
+  .schedule .st.planned{ color:var(--line-dim); } .schedule .st.planned::before{ background:var(--line-dim); }
+  @media (max-width:640px){ .schedule th:nth-child(2), .schedule td:nth-child(2){ display:none; } }
+
+  .lab-diagram{ border:1px solid var(--line-dim); background:rgba(18,48,73,0.5); padding:18px; margin-bottom:28px; }
+  .lab-diagram .cap{ font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--line); margin-bottom:10px; display:flex; justify-content:space-between; }
+  .lab-diagram svg{ width:100%; height:auto; display:block; }
+
+  .journal-cta{
+    margin-top:28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+    border:1px dashed var(--line-dim); padding:20px 22px;
+  }
+  .journal-cta p{ font-family:var(--mono); font-size:12px; color:var(--line-bright); max-width:50ch; }
+  .journal-cta p span{ color:var(--paper-dim); }
+
+  /* ---------------- STATUS PANEL ---------------- */
+  .status-panel{
+    border:1px solid var(--line-dim);
+    background:linear-gradient(180deg, rgba(18,48,73,0.55), rgba(14,35,55,0.55));
+    padding:28px;
+    font-family:var(--mono);
+  }
+  .status-panel .row{
+    display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px dotted var(--line-dim);
+    font-size:12.5px; color:var(--paper-dim);
+  }
+  .status-panel .row:last-child{ border-bottom:none; }
+  .status-panel .row b{ color:var(--paper); font-weight:600; }
+  .status-panel .ok-txt{ color:var(--ok); }
+
+  /* ---------------- CONTACT / FOOTER ---------------- */
+  footer{ padding:56px 28px 0; }
+  .contact-inner{ display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:30px; padding-bottom:56px; border-bottom:1px solid var(--line-dim); }
+  .contact-inner h2{ font-size:30px; text-transform:uppercase; max-width:14ch; line-height:1.15; }
+  .contact-links{ display:flex; flex-direction:column; gap:10px; font-family:var(--mono); font-size:13px; }
+  .contact-links a{ color:var(--line-bright); display:flex; align-items:center; gap:8px; }
+  .contact-links a:hover{ color:var(--paper); }
+  .contact-links a::before{ content:"→"; color:var(--signal); }
+
+  .titleblock{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--line);
+  }
+  .titleblock div{ padding:16px 20px; border-right:1px solid var(--line-dim); border-top:1px solid var(--line-dim); }
+  .titleblock div:last-child{ border-right:none; }
+  .titleblock div b{ display:block; color:var(--paper-dim); font-size:11px; margin-top:5px; letter-spacing:.02em; }
+  @media (max-width:700px){ .titleblock{ grid-template-columns:1fr 1fr; } .titleblock div{ border-right:none; } }
+  .bottom-strip{ text-align:center; padding:18px; font-family:var(--mono); font-size:10px; color:var(--line-dim); letter-spacing:.08em; }
+
+  ::selection{ background:var(--signal); color:#0e2337; }
+  :focus-visible{ outline:2px solid var(--signal); outline-offset:2px; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ transition:none !important; animation:none !important; }
+  }
+
+  .reveal{ opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+</style>
 </head>
 <body>
-  <h1>Will be launched soon</h1>
-  <p>A Portfolio Site</p>
+
+<div class="sheet">
+
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">INFRATECHIE<span class="dot">.</span><small>SYSTEMS ENGINEERING</small></div>
+      <nav class="links">
+        <a href="#about">About</a>
+        <a href="#project">Project</a>
+        <a href="#stack">Stack</a>
+        <a href="#lab">Lab</a>
+        <a href="#status">Status</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ CONSTRUCTION HOARDING BANNER ============ -->
+  <div class="hazard-strip"></div>
+  <section class="hoarding" aria-label="Site status">
+    <div class="hoarding-inner">
+
+      <div class="hoarding-stamp">
+        <span class="hoarding-tag">Site under construction</span>
+        <h2 class="big">INFRATECHIE <span>is being built,<br>in public.</span></h2>
+        <p class="sub">
+          What you're looking at is the finished storefront. Behind it, an enterprise
+          systems lab is going up one phase at a time — Proxmox, Active Directory, hybrid
+          identity, and a full security stack. This page is the hoarding board: the
+          blueprint of what's coming, and a live look at how far the build has gotten.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-solid" href="#lab">View the blueprint →</a>
+        </div>
+      </div>
+
+      <div class="permit-board">
+        <div class="pb-head"><span>Project permit</span><span>No. 001</span></div>
+        <div class="permit-grid">
+          <div class="permit-cell"><span class="pk">Project name</span><span class="pv">Infratechie Lab</span></div>
+          <div class="permit-cell"><span class="pk">Type</span><span class="pv">Enterprise systems lab</span></div>
+          <div class="permit-cell"><span class="pk">Builder</span><span class="pv">Todd</span></div>
+          <div class="permit-cell"><span class="pk">Site address</span><span class="pv">infratechie.com.au</span></div>
+          <div class="permit-cell"><span class="pk">Current phase</span><span class="pv signal">Phase 01 — Core Lab</span></div>
+          <div class="permit-cell"><span class="pk">Est. completion</span><span class="pv">Q4 2026, phased</span></div>
+          <div class="permit-cell" style="grid-column:1 / -1; border-right:none;">
+            <span class="pk">Build progress</span>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="hero" style="border-bottom:1px solid var(--line-dim); padding-bottom:60px;">
+    <div class="tick tl"></div><div class="tick tr"></div>
+
+    <div class="hero-left">
+      <div class="eyebrow">Sheet 01 — Overview</div>
+      <h1>Systems<br>Engineer <span>in&nbsp;training,</span><br>building in the open.</h1>
+      <p class="lede">
+        I design, break, and rebuild infrastructure until it's boring — in the reliable sense.
+        This site itself is proof of work: it's served from a home lab, secured by hand,
+        and documented like a system someone else has to maintain one day.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-solid" href="#project">View the infrastructure →</a>
+        <a class="btn btn-ghost" href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="diagram-frame">
+        <div class="cap"><span>fig. 1 — request path</span><span>infratechie.com.au</span></div>
+        <svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#6fa0c2"/>
+            </marker>
+          </defs>
+
+          <!-- internet cloud -->
+          <g>
+            <rect x="14" y="14" width="130" height="46" fill="none" stroke="#3c6484" stroke-dasharray="3 3"/>
+            <text x="79" y="33" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#a9d8f5">INTERNET</text>
+            <text x="79" y="48" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#6fa0c2">client :443</text>
+          </g>
+
+          <line x1="79" y1="60" x2="79" y2="94" stroke="#6fa0c2" stroke-width="1" marker-end="url(#arrow)"/>
+
+          <!-- router -->
+          <g>
+            <rect x="14" y="94" width="130" height="52" fill="#123049" stroke="#6fa0c2"/>
+            <text x="79" y="115" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#eaf1f5">TP-LINK ROUTER</text>
+            <text x="79" y="130" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#ff6e33">dynamic residential IP</text>
+          </g>
+
+          <line x1="79" y1="146" x2="79" y2="180" stroke="#6fa0c2" stroke-width="1" marker-end="url(#arrow)"/>
+
+          <!-- server -->
+          <g>
+            <rect x="14" y="180" width="130" height="52" fill="#123049" stroke="#6fa0c2"/>
+            <text x="79" y="201" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#eaf1f5">UBUNTU SERVER</text>
+            <text x="79" y="216" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#6fa0c2">bare metal · home lab</text>
+          </g>
+
+          <line x1="144" y1="206" x2="196" y2="206" stroke="#6fa0c2" stroke-width="1" marker-end="url(#arrow)"/>
+
+          <!-- nginx -->
+          <g>
+            <rect x="200" y="180" width="130" height="52" fill="#123049" stroke="#55d18e"/>
+            <text x="265" y="201" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#eaf1f5">NGINX</text>
+            <text x="265" y="216" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#55d18e">TLS termination · reverse proxy</text>
+          </g>
+
+          <line x1="265" y1="180" x2="265" y2="150" stroke="#6fa0c2" stroke-width="1"/>
+          <line x1="265" y1="150" x2="330" y2="150" stroke="#6fa0c2" stroke-width="1" marker-end="url(#arrow)"/>
+
+          <!-- certbot -->
+          <g>
+            <rect x="334" y="126" width="130" height="48" fill="none" stroke="#6fa0c2" stroke-dasharray="3 3"/>
+            <text x="399" y="146" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#a9d8f5">LET'S ENCRYPT</text>
+            <text x="399" y="160" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#6fa0c2">certbot · auto-renew</text>
+          </g>
+
+          <line x1="265" y1="232" x2="265" y2="266" stroke="#6fa0c2" stroke-width="1" marker-end="url(#arrow)"/>
+
+          <!-- domains -->
+          <g>
+            <rect x="200" y="266" width="130" height="46" fill="#123049" stroke="#6fa0c2"/>
+            <text x="265" y="286" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#eaf1f5">apex + www</text>
+            <text x="265" y="300" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#6fa0c2">HTTPS enforced</text>
+          </g>
+
+          <!-- future ci/cd, dashed to show planned -->
+          <g opacity="0.75">
+            <rect x="14" y="266" width="130" height="46" fill="none" stroke="#ff6e33" stroke-dasharray="2 3"/>
+            <text x="79" y="286" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#ff6e33">CI/CD RUNNER</text>
+            <text x="79" y="300" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#ff6e33">next up →</text>
+          </g>
+          <line x1="79" y1="232" x2="79" y2="266" stroke="#ff6e33" stroke-width="1" stroke-dasharray="2 3"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="tick bl"></div><div class="tick br"></div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about" class="reveal">
+    <div class="section-head">
+      <h2>About</h2>
+      <span class="sheet-no">Sheet 02 — Profile</span>
+    </div>
+    <div class="about-grid">
+      <div>
+        <p><strong>I'm Todd</strong>, working toward a career in systems engineering and administration.
+        Rather than stopping at certifications and tutorials, I'm building a real, internet-facing
+        environment from a single Ubuntu box in my home — the same box serving this page.</p>
+        <p>That means dealing with the unglamorous parts most courses skip: a dynamic residential IP
+        that changes without warning, certificate renewal that has to survive months unattended,
+        and a router that was never meant to be a production edge device. I'd rather learn these
+        lessons on a system I own than on someone else's production incident.</p>
+        <p>The goal isn't a finished product — it's a visible, working log of how a small
+        piece of internet infrastructure gets built, secured, and kept alive.</p>
+      </div>
+      <div class="field-notes">
+        <div class="cap">Environment</div>
+        <ul>
+          <li><span>Host</span><span>Ubuntu Server, bare metal</span></li>
+          <li><span>Edge</span><span>TP-Link router, dynamic IP</span></li>
+          <li><span>Web server</span><span>nginx</span></li>
+          <li><span>TLS</span><span>Let's Encrypt / Certbot</span></li>
+          <li><span>Location</span><span>Sydney, AU</span></li>
+          <li><span>Domain</span><span>infratechie.com.au</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FLAGSHIP PROJECT ============ -->
+  <section id="project" class="reveal">
+    <div class="section-head">
+      <h2>Flagship Project</h2>
+      <span class="sheet-no">Sheet 03 — Build Log</span>
+    </div>
+
+    <div class="project-card">
+      <div class="project-top">
+        <div>
+          <h3>Self-Hosted Web Infrastructure</h3>
+          <div class="url">infratechie.com.au — served from a residential home lab</div>
+        </div>
+        <div class="status-pill">Live · In progress</div>
+      </div>
+
+      <div class="project-body">
+        <div>
+          <p class="desc">
+            A production-style web stack running entirely on hardware I own and maintain —
+            from DNS pointing at a residential connection through to certificate renewal and,
+            eventually, an automated deployment pipeline.
+          </p>
+          <div class="stack-tags">
+            <span>Ubuntu</span><span>nginx</span><span>Let's Encrypt</span><span>Certbot</span>
+            <span>DNS</span><span>SSH</span><span>GitHub Actions</span><span>Bash</span>
+          </div>
+        </div>
+
+        <ul class="checklist">
+          <li class="done"><span class="mark">✓</span><span class="label">Domain configured &amp; DNS pointed at home network</span></li>
+          <li class="done"><span class="mark">✓</span><span class="label">nginx reverse proxy configured on Ubuntu host</span></li>
+          <li class="done"><span class="mark">✓</span><span class="label">HTTPS via Let's Encrypt, verified on apex &amp; www</span></li>
+          <li class="progress"><span class="mark">›</span><span class="label">SSH key authentication for GitHub</span></li>
+          <li class="todo"><span class="mark">·</span><span class="label">GitHub Actions CI/CD with self-hosted runner</span></li>
+          <li class="todo"><span class="mark">·</span><span class="label">main / staging branches with matching nginx server blocks</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STACK / SKILLS ============ -->
+  <section id="stack" class="reveal">
+    <div class="section-head">
+      <h2>Working Knowledge</h2>
+      <span class="sheet-no">Sheet 04 — Components</span>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-cell">
+        <div class="idx">A1</div>
+        <h4>Linux Administration</h4>
+        <p>Day-to-day Ubuntu server management — users, permissions, systemd services, logs, and package management on a box with no GUI to fall back on.</p>
+      </div>
+      <div class="skill-cell">
+        <div class="idx">A2</div>
+        <h4>Networking &amp; DNS</h4>
+        <p>Port forwarding, dynamic IP handling, and DNS record management to keep a residential connection reachable and stable from the outside world.</p>
+      </div>
+      <div class="skill-cell">
+        <div class="idx">A3</div>
+        <h4>Web Servers</h4>
+        <p>nginx configuration for virtual hosts, reverse proxying, and reverse-proxied services, with an eye toward staging environments and server blocks.</p>
+      </div>
+      <div class="skill-cell">
+        <div class="idx">B1</div>
+        <h4>TLS &amp; Security</h4>
+        <p>Certificate issuance and renewal with Certbot, HTTPS enforcement across apex and subdomains, and general hardening of an internet-facing host.</p>
+      </div>
+      <div class="skill-cell">
+        <div class="idx">B2</div>
+        <h4>CI/CD &amp; Automation</h4>
+        <p>Currently building a GitHub Actions pipeline with a self-hosted runner — automated deploys triggered by branch, not by SSH-ing in manually.</p>
+      </div>
+      <div class="skill-cell">
+        <div class="idx">B3</div>
+        <h4>Version Control</h4>
+        <p>Git and GitHub for infrastructure-as-documentation — every config change tracked, so the home lab stays reproducible, not just remembered.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LAB ROADMAP ============ -->
+  <section id="lab" class="reveal">
+    <div class="section-head">
+      <h2>Lab Roadmap</h2>
+      <span class="sheet-no">Sheet 05 — Enterprise Lab</span>
+    </div>
+
+    <p class="lab-note">
+      Beyond the public web stack, I'm building an <b>enterprise-grade lab on Proxmox</b> to get
+      hands-on with the systems most infrastructure roles actually run: Active Directory, hybrid
+      identity, enterprise DNS, and network security — sequenced in phases, with the internet-facing
+      web server isolated in its own segment behind the firewall, not sitting alongside the domain controller.
+    </p>
+
+    <div class="lab-diagram">
+      <div class="cap"><span>fig. 2 — physical &amp; network layer</span><span>home lab, Sydney AU</span></div>
+      <svg viewBox="0 0 900 160" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#6fa0c2"/>
+          </marker>
+        </defs>
+        <!-- Internet -->
+        <rect x="10" y="56" width="90" height="48" fill="none" stroke="#3c6484" stroke-dasharray="3 3"/>
+        <text x="55" y="76" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#a9d8f5">INTERNET</text>
+        <text x="55" y="90" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#6fa0c2">upstream</text>
+
+        <line x1="100" y1="80" x2="130" y2="80" stroke="#6fa0c2" marker-end="url(#arrow2)"/>
+
+        <!-- Modem -->
+        <rect x="134" y="56" width="90" height="48" fill="#123049" stroke="#6fa0c2"/>
+        <text x="179" y="76" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#eaf1f5">ISP MODEM</text>
+        <text x="179" y="90" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#6fa0c2">bridge mode</text>
+
+        <line x1="224" y1="80" x2="254" y2="80" stroke="#6fa0c2" marker-end="url(#arrow2)"/>
+
+        <!-- Firewall -->
+        <rect x="258" y="50" width="106" height="60" fill="#123049" stroke="#ff6e33"/>
+        <text x="311" y="72" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#eaf1f5">OPNsense /</text>
+        <text x="311" y="84" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#eaf1f5">pfSense</text>
+        <text x="311" y="98" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#ff6e33">VLAN + firewall</text>
+
+        <line x1="364" y1="80" x2="394" y2="80" stroke="#6fa0c2" marker-end="url(#arrow2)"/>
+
+        <!-- Switch -->
+        <rect x="398" y="56" width="100" height="48" fill="#123049" stroke="#6fa0c2"/>
+        <text x="448" y="76" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#eaf1f5">MANAGED SWITCH</text>
+        <text x="448" y="90" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#6fa0c2">802.1Q trunking</text>
+
+        <line x1="498" y1="80" x2="528" y2="80" stroke="#6fa0c2" marker-end="url(#arrow2)"/>
+
+        <!-- Proxmox host -->
+        <rect x="532" y="20" width="150" height="120" fill="#123049" stroke="#55d18e"/>
+        <text x="607" y="42" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#eaf1f5">PROXMOX HOST</text>
+        <line x1="542" y1="52" x2="672" y2="52" stroke="#3c6484"/>
+        <text x="607" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#a9d8f5">VLAN 10 — Server</text>
+        <text x="607" y="82" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#a9d8f5">VLAN 20 — DMZ (web)</text>
+        <text x="607" y="96" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#a9d8f5">VLAN 30 — Mgmt</text>
+        <text x="607" y="110" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#a9d8f5">VLAN 40 — Client</text>
+        <text x="607" y="128" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#55d18e">hypervisor · bare metal</text>
+
+        <line x1="682" y1="80" x2="712" y2="80" stroke="#6fa0c2" marker-end="url(#arrow2)"/>
+
+        <!-- VM cloud -->
+        <rect x="716" y="30" width="170" height="100" fill="none" stroke="#3c6484" stroke-dasharray="3 3"/>
+        <text x="801" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#a9d8f5">GUEST VMs</text>
+        <text x="801" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#6fa0c2">Windows Server 2025 · AD</text>
+        <text x="801" y="82" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#6fa0c2">Ubuntu · Technitium DNS</text>
+        <text x="801" y="96" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#6fa0c2">Entra Connect · Okta · PAM</text>
+        <text x="801" y="110" text-anchor="middle" font-family="JetBrains Mono" font-size="7.5" fill="#ff6e33">infratechie.com.au (DMZ)</text>
+      </svg>
+    </div>
+
+    <div class="phase-tabs" role="tablist">
+      <button class="phase-tab active" data-phase="1">
+        <span class="ph-num">Phase 01</span>
+        <span class="ph-name">Core Lab</span>
+        <span class="ph-desc">Hypervisor, identity, DNS foundation</span>
+      </button>
+      <button class="phase-tab" data-phase="2">
+        <span class="ph-num">Phase 02</span>
+        <span class="ph-name">Identity &amp; Enterprise</span>
+        <span class="ph-desc">Hybrid identity, SSO, PAM, monitoring</span>
+      </button>
+      <button class="phase-tab" data-phase="3">
+        <span class="ph-num">Phase 03</span>
+        <span class="ph-name">Security &amp; Platform</span>
+        <span class="ph-desc">SIEM, containers, GitOps, secrets</span>
+      </button>
+    </div>
+
+    <div class="phase-panel active" data-phase-panel="1">
+      <table class="schedule">
+        <thead><tr><th>Component</th><th>Function</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="vm-name">Proxmox VE</td><td>Bare-metal hypervisor, host to all guest VMs</td><td class="vm-status"><span class="st progress">In progress</span></td></tr>
+          <tr><td class="vm-name">OPNsense / pfSense</td><td>Edge firewall, VLAN segmentation, DMZ isolation</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">Managed Switch</td><td>802.1Q trunking across VLANs</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">Windows Server 2025</td><td>Active Directory Domain Services</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">AD DNS &amp; DHCP</td><td>Internal name resolution, conditional forwarding, scopes</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">Ubuntu Server</td><td>General-purpose Linux host, hardening practice</td><td class="vm-status"><span class="st built">Built</span></td></tr>
+          <tr><td class="vm-name">Technitium DNS</td><td>Split DNS, DoH/DoT, secondary resolver</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">Web Server</td><td>infratechie.com.au — isolated in DMZ VLAN</td><td class="vm-status"><span class="st built">Built</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="phase-panel" data-phase-panel="2">
+      <table class="schedule">
+        <thead><tr><th>Component</th><th>Function</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="vm-name">Entra Connect</td><td>Hybrid identity sync between AD and Entra ID</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">Zscaler Connector</td><td>Cloud-delivered secure web gateway integration</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">Okta Lab</td><td>SSO / identity provider, federation practice</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">Keycloak</td><td>Self-hosted SSO / OIDC provider</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">FreeIPA / OpenLDAP</td><td>Linux-native identity &amp; directory services</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">midPoint</td><td>Free, open-source IGA — access certification, lifecycle, provisioning (SailPoint alternative)</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">PAM Server (Teleport)</td><td>Privileged access management, session recording</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">Monitoring (Grafana/Prometheus)</td><td>Metrics collection and dashboards across the lab</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="phase-panel" data-phase-panel="3">
+      <table class="schedule">
+        <thead><tr><th>Component</th><th>Function</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="vm-name">Wazuh SIEM</td><td>Log aggregation, threat detection</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">Suricata</td><td>Network IDS, run as an OPNsense/pfSense package</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">ELK Stack</td><td>Centralized logging and search</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">OpenVAS / Greenbone</td><td>Vulnerability scanning across every VLAN</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">TheHive + Cortex</td><td>Incident response / SOAR case management (optional capstone)</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">Docker Host</td><td>Containerized service runtime</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">Kubernetes (k3s)</td><td>Lightweight orchestration cluster</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">GitLab / Jenkins</td><td>CI/CD pipelines for lab &amp; site deployments</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+          <tr><td class="vm-name">HashiCorp Vault</td><td>Secrets management</td><td class="vm-status"><span class="st planned">Planned</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="journal-cta">
+      <p><span>Every phase gets a build log</span> — what was configured, what broke, and how it was fixed. Full write-ups on GitHub as each component goes live.</p>
+      <a class="btn btn-ghost" href="https://github.com/" target="_blank" rel="noopener">Read the build logs →</a>
+    </div>
+  </section>
+
+  <!-- ============ STATUS ============ -->
+  <section id="status" class="reveal">
+    <div class="section-head">
+      <h2>This Site, Right Now</h2>
+      <span class="sheet-no">Sheet 06 — Status</span>
+    </div>
+    <div class="status-panel">
+      <div class="row"><span>Serving from</span><b>Home lab · Sydney, AU</b></div>
+      <div class="row"><span>Web server</span><b>nginx</b></div>
+      <div class="row"><span>Certificate</span><b class="ok-txt">Valid · auto-renewing via Certbot</b></div>
+      <div class="row"><span>Connection type</span><b>Residential · dynamic IP</b></div>
+      <div class="row"><span>Deployment</span><b>Manual (CI/CD pipeline in progress)</b></div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT / FOOTER ============ -->
+  <footer id="contact">
+    <div class="contact-inner">
+      <h2>Let's talk infrastructure.</h2>
+      <div class="contact-links">
+        <a href="mailto:hello@infratechie.com.au">hello@infratechie.com.au</a>
+        <a href="https://github.com/" target="_blank" rel="noopener">github.com/your-username</a>
+        <a href="https://www.linkedin.com/" target="_blank" rel="noopener">linkedin.com/in/your-profile</a>
+      </div>
+    </div>
+
+    <div class="titleblock">
+      <div>Drawn by <b>Todd</b></div>
+      <div>Project <b>infratechie.com.au</b></div>
+      <div>Scale <b>1 : 1, self-hosted</b></div>
+      <div>Rev <b id="rev-date">—</b></div>
+    </div>
+    <div class="bottom-strip">© <span id="year"></span> INFRATECHIE — BUILT AND SERVED FROM A HOME LAB, NOT THE CLOUD.</div>
+  </footer>
+
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  document.getElementById('rev-date').textContent = new Date().toLocaleDateString('en-AU', { year:'numeric', month:'short' });
+
+  document.querySelectorAll('.phase-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      const p = tab.dataset.phase;
+      document.querySelectorAll('.phase-tab').forEach(t=>t.classList.toggle('active', t===tab));
+      document.querySelectorAll('.phase-panel').forEach(panel=>{
+        panel.classList.toggle('active', panel.dataset.phasePanel === p);
+      });
+    });
+  });
+
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el=>io.observe(el));
+</script>
+
 </body>
 </html>
