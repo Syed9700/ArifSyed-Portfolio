@@ -1,0 +1,22 @@
+name: Deploy Site
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to staging
+        if: github.ref == 'refs/heads/staging'
+        run: rsync -av --delete ./ /var/www/home.infratechie.com.au/ --exclude '.git' --exclude '.github'
+
+      - name: Deploy to production
+        if: github.ref == 'refs/heads/main'
+        run: rsync -av --delete ./ /var/www/infratechie/ --exclude '.git' --exclude '.github'
